@@ -1,0 +1,153 @@
+[
+  {
+    "publishedOn": "2026-12-01",
+    "updatedOn": "2026-12-01",
+    "peerReview": "reviewed",
+    "id": "36044424",
+    "category": "stress",
+    "featured": true,
+    "title": "短い休憩は、疲労や作業成績を変えるか",
+    "summary": "10分以内の休憩をまとめた研究では、疲労の軽減は小さく、作業成績全体の改善は確認されませんでした。",
+    "paperTitle": "“Give me a break!” A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance",
+    "authors": [
+      "Patricia Albulescu",
+      "Irina Macsinga",
+      "Andrei Rusu",
+      "Coralia Sulea",
+      "Alexandra Bodnaru",
+      "Bogdan Tudor Tulbure"
+    ],
+    "journal": "PLOS ONE",
+    "paperDate": "2022-08-31",
+    "doi": "10.1371/journal.pone.0272460",
+    "originalUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0272460",
+    "background": "仕事や学習の合間の短い休憩には、気分転換と作業成績という別々の期待が寄せられます。",
+    "purpose": "短い休憩が活力、疲労、作業成績にどう影響するかを、先行研究を統合して評価しました。",
+    "methods": "健康な学生や就業者などを扱った実験・準実験を対象に、10分以内の休憩がある条件と対照条件の差をランダム効果モデルでまとめました。",
+    "participants": "22の独立したサンプル、計2,335名。指標別の分析は活力913名、疲労803名、作業成績1,132名で、これらは足し合わせられません。",
+    "results": "活力と疲労では、休憩を取った側に小さな差がみられました。作業成績全体の差は統計的に明確ではありませんでした。",
+    "numbers": [
+      "活力の標準化効果量 d = 0.36（95%信頼区間 0.16〜0.55）",
+      "疲労の標準化効果量 d = 0.35（95%信頼区間 0.19〜0.50）",
+      "作業成績の標準化効果量 d = 0.16（95%信頼区間 −0.04〜0.37）"
+    ],
+    "limitations": "休憩中に行った活動や作業課題は研究ごとに異なります。特定の運動や休憩間隔が最適とは判断できません。",
+    "application": "仕事の区切りに短い休憩を試し、再開時の感覚を記録してみる、という使い方が考えられます。",
+    "pause": [
+      "breath",
+      "stretch"
+    ]
+  },
+  {
+    "publishedOn": "2026-12-01",
+    "updatedOn": "2026-12-01",
+    "peerReview": "reviewed",
+    "id": "36434768",
+    "category": "cognition",
+    "featured": false,
+    "title": "座りっぱなしを中断すると、注意力は上がるのか",
+    "summary": "若い成人を対象とした比較試験で、歩行休憩の効果は認知課題の一部に限られました。",
+    "paperTitle": "Effects of breaking up sitting with light-intensity physical activity on cognition and mood in university students",
+    "authors": [
+      "Yingyi Wu",
+      "Pascal W. M. Van Gerven",
+      "Renate H. M. de Groot",
+      "Bert O. Eijnde",
+      "Bjorn Winkens",
+      "Hans H. C. M. Savelberg"
+    ],
+    "journal": "Scandinavian Journal of Medicine & Science in Sports",
+    "paperDate": "2022-12-01",
+    "doi": "10.1111/sms.14277",
+    "originalUrl": "https://onlinelibrary.wiley.com/doi/10.1111/sms.14277",
+    "background": "学生が長時間座る場面では、軽く動くことで注意や気分が変わる可能性が検討されています。",
+    "purpose": "軽い歩行で座位を中断した直後の注意、実行機能、気分を比較しました。",
+    "methods": "同じ参加者が、負荷の高い認知課題なしの座位、認知課題を行う座位、歩行で中断する座位の3条件を無作為の順序で経験しました。",
+    "participants": "健康な成人21名。平均年齢24歳（標準偏差3歳）、女性15名。",
+    "results": "歩行条件と認知課題条件では、課題なしの座位と比べてタスク切替の成績が改善しました。歩行と認知課題の間では明確な差がなく、注意、反応抑制、作業記憶の更新、気分にも有意な急性効果は確認されませんでした。",
+    "numbers": [
+      "歩行条件では、25分座るごとに5分歩きました。比較は3条件です。"
+    ],
+    "limitations": "少人数の若い健康成人を対象にした短時間の実験です。長期の学業成績や、別の年齢層での結果は評価していません。",
+    "application": "歩行休憩は姿勢を変える選択肢です。この研究から、休憩だけで注意力が上がるとは判断できません。",
+    "pause": [
+      "stretch"
+    ]
+  },
+  {
+    "publishedOn": "2026-12-01",
+    "updatedOn": "2026-12-01",
+    "peerReview": "reviewed",
+    "id": "25596964",
+    "category": "sleep",
+    "featured": false,
+    "title": "運動と睡眠について、複数の研究からわかること",
+    "summary": "一度の運動と習慣的な運動では、睡眠指標ごとに報告された効果の大きさが異なります。",
+    "paperTitle": "The effects of physical activity on sleep: a meta-analytic review",
+    "authors": [
+      "M. Alexandra Kredlow",
+      "Michelle C. Capozzoli",
+      "Bridget A. Hearon",
+      "Amanda W. Calkins",
+      "Michael W. Otto"
+    ],
+    "journal": "Journal of Behavioral Medicine",
+    "paperDate": "2015-01-18",
+    "doi": "10.1007/s10865-015-9617-6",
+    "originalUrl": "https://link.springer.com/article/10.1007/s10865-015-9617-6",
+    "background": "運動と睡眠に関する研究では、寝つき、睡眠時間、睡眠の質など異なる指標が使われます。",
+    "purpose": "一度の運動と習慣的な運動に分けて、睡眠指標との関係を統合しました。",
+    "methods": "PubMedとPsycINFOで2013年5月までの研究を検索し、運動と睡眠に関する結果を指標別にメタ分析しました。",
+    "participants": "66研究。採用研究全体の参加者総数は、確認できた公開要旨に記載されていません。",
+    "results": "単回運動では、総睡眠時間や入眠までの時間などに小さな効果が報告されました。習慣的な運動では、主観的な睡眠の質に中程度の効果が報告されました。",
+    "numbers": [
+      "分析対象は66研究。効果の大きさは睡眠指標によって異なります。"
+    ],
+    "limitations": "研究ごとに対象者、運動の時間や強度、睡眠の測定方法が異なります。特定の短い運動による効果は推定できません。",
+    "application": "運動を生活に取り入れるなら、無理のない時間帯を選び、睡眠の変化は運動だけに結び付けずに観察できます。",
+    "pause": [
+      "breath"
+    ]
+  },
+  {
+    "publishedOn": "2026-12-01",
+    "updatedOn": "2026-12-01",
+    "peerReview": "reviewed",
+    "id": "22374636",
+    "category": "activity",
+    "featured": false,
+    "title": "短い歩行で座位を中断したときの血糖応答",
+    "summary": "特定の成人を対象とした実験で、座り続ける条件より、短い歩行を挟む条件で食後の血糖応答が低くなりました。",
+    "paperTitle": "Breaking Up Prolonged Sitting Reduces Postprandial Glucose and Insulin Responses",
+    "authors": [
+      "David W. Dunstan",
+      "Bronwyn A. Kingwell",
+      "Robyn Larsen",
+      "Genevieve N. Healy",
+      "Ester Cerin",
+      "Marc T. Hamilton",
+      "Jonathan E. Shaw",
+      "David A. Bertovic",
+      "Paul Z. Zimmet",
+      "Jo Salmon",
+      "Neville Owen"
+    ],
+    "journal": "Diabetes Care",
+    "paperDate": "2012-02-28",
+    "doi": "10.2337/dc11-1931",
+    "originalUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3329818/",
+    "background": "座位の中断と代謝指標との関連を、実験環境で確かめる必要がありました。",
+    "purpose": "座り続けた場合と短い歩行を挟んだ場合で、試験飲料摂取後の血糖とインスリンの反応を比べました。",
+    "methods": "無作為化クロスオーバー試験で、座り続ける条件と、20分ごとに2分間の軽い歩行または中強度の歩行を挟む条件を比較しました。",
+    "participants": "過体重または肥満のある45〜65歳の成人19名。診断済みの糖尿病がある人は除外されました。",
+    "results": "両方の歩行条件で、座り続ける条件に比べ、試験飲料摂取後の血糖とインスリンの増分曲線下面積が低くなりました。",
+    "numbers": [
+      "摂取後5時間の血糖の増分曲線下面積は、座位6.9、軽い歩行5.2、中強度の歩行4.9 mmol/L・時間でした。"
+    ],
+    "limitations": "少人数の短期実験で、標準化した試験飲料を使っています。普段の食事、長期の疾患予防、椅子での運動に同じ結果が当てはまるかは調べていません。",
+    "application": "座位を区切る方法として短い歩行を検討できます。下のPauseメニューは関連する休憩の例で、試験で行われた歩行とは異なります。",
+    "pause": [
+      "ballet"
+    ]
+  }
+]

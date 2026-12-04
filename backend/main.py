@@ -1,10 +1,11 @@
 import os
 import shutil
 import uuid
+import secrets
 from contextlib import asynccontextmanager
 from typing import List
 
-from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
+from fastapi import FastAPI, Depends, Header, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, select
@@ -56,8 +57,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# アップロードした動画ファイルを http://localhost:8000/static/videos/... で配信する
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# 公開用の辞書動画だけを配信する。static直下の作業用素材は公開しない。
+app.mount("/static/videos", StaticFiles(directory=VIDEO_DIR), name="dictionary-videos")
+
+
+def require_legacy_operator(authorization: str | None = Header(default=None)):
+    token = os.getenv("LEGACY_DATA_OPERATOR_TOKEN")
+    if not token or not secrets.compare_digest((authorization or "").encode(), ("Bearer " + token).encode()):
+        raise HTTPException(status_code=403, detail="旧共有データには運用者権限が必要です")
 
 
 @app.get("/")
@@ -81,7 +88,7 @@ def get_pas(pas_id: int, session: Session = Depends(get_session)):
     return pas
 
 
-@app.post("/pas/{pas_id}/video", response_model=Pas)
+@app.post("/pas/{pas_id}/video", response_model=Pas, dependencies=[Depends(require_legacy_operator)])
 async def upload_pas_video(
     pas_id: int,
     file: UploadFile = File(...),
@@ -112,13 +119,13 @@ async def upload_pas_video(
 # ==============================
 # レッスン日記
 # ==============================
-@app.get("/logs", response_model=List[Log])
+@app.get("/logs", response_model=List[Log], dependencies=[Depends(require_legacy_operator)])
 def get_logs(session: Session = Depends(get_session)):
     logs = session.exec(select(Log).order_by(Log.date.desc())).all()
     return logs
 
 
-@app.post("/logs", response_model=Log)
+@app.post("/logs", response_model=Log, dependencies=[Depends(require_legacy_operator)])
 def create_log(log: LogCreate, session: Session = Depends(get_session)):
     new_log = Log.model_validate(log)
     session.add(new_log)
@@ -127,7 +134,7 @@ def create_log(log: LogCreate, session: Session = Depends(get_session)):
     return new_log
 
 
-@app.delete("/logs/{log_id}")
+@app.delete("/logs/{log_id}", dependencies=[Depends(require_legacy_operator)])
 def delete_log(log_id: int, session: Session = Depends(get_session)):
     log = session.get(Log, log_id)
     if not log:
@@ -137,16 +144,31 @@ def delete_log(log_id: int, session: Session = Depends(get_session)):
     return {"message": "削除しました"}
 
 
+@app.put("/logs/{log_id}", response_model=Log, dependencies=[Depends(require_legacy_operator)])
+def update_log(log_id: int, changes: LogCreate, session: Session = Depends(get_session)):
+    log = session.get(Log, log_id)
+    if not log:
+        raise HTTPException(status_code=404, detail="日記が見つかりません")
+    if not changes.content.strip():
+        raise HTTPException(status_code=422, detail="日記の内容を入力してください")
+    log.date = changes.date
+    log.content = changes.content.strip()
+    session.add(log)
+    session.commit()
+    session.refresh(log)
+    return log
+
+
 # ==============================
 # TODO
 # ==============================
-@app.get("/todos", response_model=List[Todo])
+@app.get("/todos", response_model=List[Todo], dependencies=[Depends(require_legacy_operator)])
 def get_todos(session: Session = Depends(get_session)):
     todos = session.exec(select(Todo).order_by(Todo.created_at.desc())).all()
     return todos
 
 
-@app.post("/todos", response_model=Todo)
+@app.post("/todos", response_model=Todo, dependencies=[Depends(require_legacy_operator)])
 def create_todo(todo: TodoCreate, session: Session = Depends(get_session)):
     new_todo = Todo(content=todo.content)
     session.add(new_todo)
@@ -155,7 +177,7 @@ def create_todo(todo: TodoCreate, session: Session = Depends(get_session)):
     return new_todo
 
 
-@app.put("/todos/{todo_id}", response_model=Todo)
+@app.put("/todos/{todo_id}", response_model=Todo, dependencies=[Depends(require_legacy_operator)])
 def update_todo(todo_id: int, todo: TodoUpdate, session: Session = Depends(get_session)):
     db_todo = session.get(Todo, todo_id)
     if not db_todo:
@@ -172,7 +194,7 @@ def update_todo(todo_id: int, todo: TodoUpdate, session: Session = Depends(get_s
     return db_todo
 
 
-@app.delete("/todos/{todo_id}")
+@app.delete("/todos/{todo_id}", dependencies=[Depends(require_legacy_operator)])
 def delete_todo(todo_id: int, session: Session = Depends(get_session)):
     todo = session.get(Todo, todo_id)
     if not todo:

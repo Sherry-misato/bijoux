@@ -1,0 +1,60 @@
+.science-section { margin-top: clamp(3rem, 8cqi, 7rem); }
+.science-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-block: 1px solid var(--bijoux-rule);
+  padding-block: 1rem 1.25rem;
+  color: var(--bijoux-dark);
+}
+.science-masthead p { color: var(--bijoux-main); font: italic 600 1.35rem/1.2 var(--font-display); }
+.science-masthead h1, .science-masthead h2 {
+  font: 500 clamp(2.4rem, 6cqi, 5rem)/1.05 "Bodoni Moda", Georgia, serif;
+  letter-spacing: -0.055em;
+  margin-top: 0.4rem;
+}
+.science-editorial { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(1.5rem, 5cqi, 5rem); margin-top: 1.25rem; }
+.science-feature { background: var(--bijoux-accent); padding: clamp(1.3rem, 4cqi, 3.75rem); }
+.science-feature h3 { font: 500 clamp(1.5rem, 3cqi, 2.75rem)/1.45 var(--font-serif); color: var(--bijoux-dark); margin-block: 1rem; }
+.science-feature time, .science-recent time { display: block; margin-top: 0.6rem; }
+.science-kicker, .science-feature time, .science-recent time, .science-count, .science-detail-actions > p {
+  color: var(--bijoux-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums;
+}
+.science-kicker :is(span, time) { margin-inline-start: 0.5rem; }
+.science-recent h3 { font: 600 1.1rem var(--font-serif); margin-bottom: 0.75rem; }
+.science-recent ul, .science-index-list, .science-pause ul { list-style: none; padding: 0; }
+.science-recent li { border-top: 1px solid var(--bijoux-rule); padding-block: 0.85rem; }
+.science-recent li a { display: inline-block; margin-top: 0.35rem; font-family: var(--font-serif); }
+.science-editorial a, .science-index-list h2 a { text-decoration: none; }
+.science-editorial a:hover, .science-index-list h2 a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.science-page { padding-block: clamp(2rem, 5cqi, 5rem); }
+.science-intro { font-family: var(--font-serif); font-size: 1.125rem; margin-block: 1.2rem; line-height: 1.8; }
+.science-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 1rem; align-items: end; padding-block: 1rem; }
+.science-filters :is(input[type="search"], select) {
+  display: block; width: 100%; min-height: 44px; margin-top: 0.3rem;
+  border: 1px solid var(--bijoux-rule); border-radius: 0; background: var(--bijoux-paper); padding-inline: 0.55rem;
+}
+.science-saved { display: flex; gap: 0.4rem; align-items: center; min-height: 44px; }
+.science-index-list > li { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; border-top: 1px solid var(--bijoux-rule); padding-block: 1.4rem; }
+.science-index-list h2 { font: 500 clamp(1.25rem, 2.5cqi, 2rem)/1.45 var(--font-serif); color: var(--bijoux-dark); margin-block: 0.35rem; }
+.science-index-list button { flex: none; min-height: 44px; }
+.science-count { margin-block: 0.65rem; }
+.science-detail { max-width: 850px; }
+.science-detail header { margin-block: 1.5rem; padding-block: 1.35rem; border-block: 1px solid var(--bijoux-rule); }
+.science-detail h1 { font: 500 clamp(1.85rem, 4.5cqi, 3.5rem)/1.35 var(--font-serif); color: var(--bijoux-dark); margin-top: 0.5rem; }
+.science-detail h2 { font: 600 1.25rem/1.5 var(--font-serif); color: var(--bijoux-dark); margin-bottom: 0.55rem; }
+.science-detail-actions, .science-citation-links { display: flex; gap: 0.75rem 1.25rem; align-items: center; flex-wrap: wrap; }
+.science-citation { background: var(--bijoux-accent); padding: clamp(1rem, 3cqi, 2rem); overflow-wrap: anywhere; }
+.science-citation p, .science-citation-links { margin-top: 0.5rem; }
+.science-prose { margin-block: 2rem; line-height: 1.9; }
+.science-prose section + section { margin-top: 1.5rem; }
+.science-prose ul { padding-inline-start: 1.4rem; }
+.science-prose > .science-kicker { margin-top: 1.5rem; }
+.science-pause { border-top: 1px solid var(--bijoux-rule); padding-top: 1.25rem; }
+.science-pause li { padding-top: 0.7rem; }
+@container app (width <= 700px) {
+  .science-editorial, .science-filters { grid-template-columns: minmax(0, 1fr); }
+  .science-index-list > li { flex-wrap: wrap; }
+}

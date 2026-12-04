@@ -1,0 +1,161 @@
+
+.pause-page { padding-block: clamp(2rem, 4cqi, 4rem); }
+.pause-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  background: var(--bijoux-accent);
+}
+.pause-hero > :first-child { padding: clamp(1.5rem, 5cqi, 4.25rem); }
+.pause-hero h1 {
+  font: 500 clamp(3rem, 9cqi, 7rem)/1.02 "Bodoni Moda", Georgia, serif;
+  letter-spacing: -0.07em;
+  color: var(--bijoux-dark);
+  margin-bottom: 1rem;
+}
+.pause-hero p { max-width: 30ch; line-height: 1.8; margin-bottom: 1.25rem; }
+.pause-hero .hero-image { background-position: center 61%; }
+.pause-workspace, .pause-history-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(1.5rem, 4cqi, 4rem);
+}
+.pause-workspace { margin-top: 2.5rem; }
+.pause-surface { border-top: 1px solid var(--bijoux-rule); padding-block: 1.25rem; }
+.pause-surface h2, .pause-surface h3 { font-family: var(--font-serif); color: var(--bijoux-dark); }
+.pause-surface h2 { font-size: clamp(1.35rem, 2.3cqi, 1.9rem); margin-bottom: 1rem; }
+.pause-surface h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+.pause-safety, .pause-error {
+  padding: 0.8rem 1rem;
+  border-inline-start: 2px solid var(--bijoux-main);
+  background: var(--bijoux-accent);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.pause-error { margin-top: 1.25rem; }
+.pause-surface label > select, .pause-surface label > input[type="time"] {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  min-height: 44px;
+  border: 1px solid var(--bijoux-rule);
+  border-radius: 0;
+  background: var(--bijoux-paper);
+  padding: 0.35rem 0.6rem;
+}
+.pause-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.pause-pair label { min-width: 0; }
+.pause-controls { margin-block: 1.25rem; }
+.pause-pose-picker { display: grid; justify-items: start; gap: 0.65rem; margin-bottom: 1.5rem; }
+.pause-pose-picker > label:not(.pause-check) { width: 100%; min-width: 0; }
+.pause-check { display: flex; align-items: center; min-height: 44px; gap: 0.5rem; }
+.pause-pose-image { width: 100%; height: auto; }
+.pause-related { border-top: 1px solid var(--bijoux-rule); margin-top: 1.5rem; padding-top: 1rem; }
+.pause-related ul { list-style: none; padding: 0; }
+.pause-related li { margin-top: 0.55rem; overflow-wrap: anywhere; }
+.pause-recommendation { margin-top: 2.5rem; }
+.pause-recommendation-link { display: inline-block; margin-inline-start: 1rem; min-height: 44px; }
+.pause-recommendation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1rem; }
+.pause-recommendation-fields { display: grid; gap: .65rem; min-width: 0; }
+.pause-recommendation-fields legend { font-family: var(--font-serif); color: var(--bijoux-dark); }
+.pause-recommendation-fields .pause-ratings { margin: 0; }
+.pause-preferences { border-block-start: 1px solid var(--bijoux-rule); margin-block-start: .75rem; padding-block: .5rem; }
+.pause-preferences summary { cursor: pointer; padding-block: .4rem; }
+.pause-preferences fieldset { margin-block: .65rem; }
+.pause-recommendation-card { background: var(--bijoux-paper); border-block: 1px solid var(--bijoux-rule); margin-block: 1rem; padding: clamp(.8rem, 3cqi, 2rem); }
+.pause-recommendation-card ul { padding-inline-start: 1.3rem; margin-block: .5rem 1rem; }
+.pause-recommendation-card a { display: block; min-height: 32px; padding-block: 0.25rem; }
+@container app (width <= 700px) {
+  .pause-recommendation-grid { grid-template-columns: minmax(0, 1fr); }
+  .pause-recommendation-link { display: block; margin-inline-start: 0; margin-top: .5rem; }
+}
+.pause-steps { padding-left: 1.5rem; }
+.pause-steps li { margin-block: 0.65rem; }
+.pause-steps strong { color: var(--bijoux-main); }
+.pause-steps p { margin-top: 0.25rem; line-height: 1.65; }
+.pause-reference { margin-block: 0.75rem 1.25rem; }
+.pause-ratings { margin-block: 1rem; }
+.pause-ratings legend { margin-bottom: 0.5rem; }
+.pause-next { color: var(--bijoux-main); margin-bottom: 1rem; font-variant-numeric: tabular-nums; }
+.pause-countdown { font: 500 clamp(1.65rem, 4cqi, 2.75rem)/1.25 var(--font-ui); color: var(--bijoux-dark); font-variant-numeric: tabular-nums; margin-bottom: 1rem; }
+.pause-reminder-actions, .pause-periods { margin-block: 0.75rem; }
+.pause-periods button[aria-pressed="true"] { background: var(--bijoux-main); color: var(--bijoux-paper); }
+.pause-form { display: grid; gap: 0.85rem; }
+.pause-form fieldset legend { margin-bottom: 0.35rem; }
+.pause-days, .pause-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pause-days label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.3rem;
+  border: 1px solid var(--bijoux-rule);
+  padding: 0.25rem 0.5rem;
+}
+.pause-meta, .pause-notification-options { color: var(--bijoux-muted); font-size: 0.875rem; }
+.pause-notification-options { margin-top: 1.25rem; }
+.pause-notification-options summary { cursor: pointer; margin-top: 0.5rem; }
+.pause-notification-options p:not(:empty) { margin-block: 0.5rem; }
+.pause-notification-options a { text-decoration: underline; }
+.pause-running { margin-top: 1rem; }
+.pause-running .pause-ratings { margin-top: 1rem; }
+.pause-running > .bijoux-button { margin-top: 1rem; }
+.pause-clock { font: 500 clamp(3rem, 8cqi, 5.5rem)/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--bijoux-dark); margin-bottom: 1rem; }
+.pause-save-status:not(:empty) { padding-bottom: 1rem; color: var(--bijoux-main); }
+.pause-history-heading, .pause-calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pause-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+.pause-calendar button, .pause-calendar > span { padding-block: 0.45rem; }
+.pause-calendar button { min-height: 42px; border-bottom: 1px solid var(--bijoux-rule); }
+.pause-calendar button[data-recorded="true"] { background: var(--bijoux-accent); font-weight: 600; }
+.pause-calendar button[aria-pressed="true"] { background: var(--bijoux-main); color: var(--bijoux-paper); }
+.pause-chart, .pause-records ul { padding: 0; list-style: none; }
+.pause-chart li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(3.5rem, max-content);
+  gap: 0.65rem;
+  align-items: center;
+  padding-block: 0.35rem;
+  font-size: 0.875rem;
+}
+.pause-chart-track { height: 0.55rem; background: var(--bijoux-accent); }
+.pause-chart-track span { display: block; height: 100%; background: var(--bijoux-main); }
+.pause-records { margin-top: 1.5rem; }
+.pause-records li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding-block: 0.65rem;
+  border-top: 1px solid var(--bijoux-rule);
+  font-size: 0.875rem;
+}
+.pause-notice {
+  position: fixed;
+  inset: auto max(1rem, env(safe-area-inset-right)) 1rem auto;
+  z-index: 11;
+  max-width: calc(100% - 2rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+  align-items: center;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--bijoux-rule);
+  background: var(--bijoux-paper);
+  color: var(--bijoux-dark);
+  font-size: 0.875rem;
+}
+.pause-notice a, .pause-notice button { padding-block: 0.6rem; text-decoration: underline; text-underline-offset: 0.2em; }
+@container app (width <= 700px) {
+  .pause-hero, .pause-workspace, .pause-history-grid { grid-template-columns: minmax(0, 1fr); }
+  .pause-hero .hero-image { min-height: 175px; }
+  .pause-notice { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+}

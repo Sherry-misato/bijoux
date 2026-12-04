@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Box,
   Container,
-  Heading,
   Text,
   Stack,
   Spinner,
@@ -12,22 +12,29 @@ import {
   Input,
   Textarea,
 } from "@chakra-ui/react";
-import { fetchLogs, createLog, deleteLog, LessonLog } from "../lib/api";
+import { fetchLogs, createLog, deleteLog, updateLog, LessonLog } from "../lib/api";
 import PageHeader from "../components/PageHeader";
 
-function todayStr() {
-  return new Date().toISOString().slice(0, 10);
-}
+import { localDate } from "../lib/localDate";
+import Link from "next/link";
+import { deviceEvent } from "../account/device";
+import { byTermId } from "../learn/terms";
 
 export default function LogsPage() {
+  return <Suspense fallback={<p role="status" className="content-shell">日記を読み込んでいます。</p>}><Logs /></Suspense>;
+}
+
+function Logs() {
+  const dictionaryTerm = byTermId(useSearchParams().get("term"));
   const [logs, setLogs] = useState<LessonLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [date, setDate] = useState(todayStr());
+  const [date, setDate] = useState(localDate);
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   const loadLogs = () => {
     setLoading(true);
@@ -39,20 +46,26 @@ export default function LogsPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Load device records after hydration.
     loadLogs();
+    const refresh = () => { void fetchLogs().then(setLogs).catch(() => setError("レッスン日記の読み込みに失敗しました。")); };
+    window.addEventListener(deviceEvent, refresh);
+    return () => window.removeEventListener(deviceEvent, refresh);
   }, []);
 
   const handleSubmit = async () => {
     if (submitting) return; // 連打防止
-    if (!content.trim()) return;
+    if (!content.trim() || !date) return;
 
     setSubmitting(true);
     try {
-      await createLog({ date, content });
+      if (editingId === null) await createLog({ date, content });
+      else await updateLog(editingId, { date, content });
       setContent("");
+      setEditingId(null);
       loadLogs();
     } catch {
-      setError("日記の登録に失敗しました。");
+      setError("日記を保存できませんでした。");
     } finally {
       setSubmitting(false);
     }
@@ -65,6 +78,11 @@ export default function LogsPage() {
     setDeletingId(id);
     try {
       await deleteLog(id);
+      if (id === editingId) {
+        setEditingId(null);
+        setContent("");
+        setDate(localDate());
+      }
       loadLogs();
     } catch {
       setError("削除に失敗しました。");
@@ -74,22 +92,30 @@ export default function LogsPage() {
   };
 
   return (
-    <Container maxW="720px" px={{ base: "4", md: "6" }} py="8">
+    <Container className="content-shell" maxW="720px" px="0" py="8">
       <PageHeader
-        emoji="📔"
-        frenchSubtitle="Mon journal de danse"
         title="レッスン日記"
         description="今日練習した内容、できたこと、難しかったこと、次回意識することを記録しましょう。"
       />
 
-      <Box bg="white" borderWidth="1px" borderColor="pink.100" borderRadius="xl" p="6" boxShadow="sm" mb="8" className="bijyou-card">
+      <div className="growth-actions"><Link className="text-link" href="/todo">練習課題を管理する</Link>
+        <Link className="text-link" href="/growth/calendar">活動カレンダー</Link></div>
+      <Box id="new-log" bg="white" borderWidth="1px" borderColor="pink.100" borderRadius="xl" p="6" boxShadow="sm" mb="8" className="bijoux-panel">
         <Stack gap="3">
+          {dictionaryTerm && <div className="practice-controls">
+            <button type="button" className="bijoux-button secondary" onClick={() => {
+              const phrase = `${dictionaryTerm.french}（${dictionaryTerm.japanese}）`;
+              setContent((previous) => previous.includes(phrase) ? previous : (previous ? previous + "\n" : "") + phrase);
+            }}>日記に「{dictionaryTerm.japanese}」を挿入</button>
+            <Link className="text-link" href="/learn">パ辞書に戻る</Link>
+          </div>}
           <Box>
             <Text fontSize="xs" fontWeight="700" color="pink.700" mb="1">
               日付
             </Text>
             <Input
               type="date"
+              aria-label="レッスンの日付"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               borderColor="pink.200"
@@ -101,6 +127,7 @@ export default function LogsPage() {
               内容
             </Text>
             <Textarea
+              aria-label="レッスン日記の内容"
               placeholder="例：プリエとタンデュを重点的に練習した。軸がまだぶれる。"
               value={content}
               onChange={(e) => setContent(e.target.value)}
@@ -109,15 +136,18 @@ export default function LogsPage() {
             />
           </Box>
           <Button
-            className="bijyou-btn-cute"
+            className="bijoux-primary"
             colorPalette="pink"
             alignSelf="flex-end"
             onClick={handleSubmit}
             loading={submitting}
-            disabled={!content.trim()}
+            disabled={!content.trim() || !date}
           >
-            記録する ✨
+            {editingId === null ? "記録する" : "変更を保存"}
           </Button>
+          {editingId !== null && <button className="text-link" type="button" disabled={submitting} onClick={() => {
+            setEditingId(null); setContent(""); setDate(localDate());
+          }}>編集をキャンセル</button>}
         </Stack>
       </Box>
 
@@ -142,11 +172,15 @@ export default function LogsPage() {
       ) : (
         <Stack gap="4">
           {logs.map((log) => (
-            <Box key={log.id} className="bijyou-card" bg="white" borderWidth="1px" borderColor="pink.100" borderRadius="xl" p="5" boxShadow="sm">
+            <Box key={log.id} className="bijoux-panel" bg="white" borderWidth="1px" borderColor="pink.100" borderRadius="xl" p="5" boxShadow="sm">
               <Stack direction="row" justify="space-between" align="flex-start">
                 <Text fontSize="xs" fontWeight="700" color="pink.600">
                   {log.date}
                 </Text>
+                <a className="text-link" href="#new-log" onClick={(event) => {
+                  if (submitting) { event.preventDefault(); return; }
+                  setEditingId(log.id); setDate(log.date); setContent(log.content);
+                }}>編集</a>
                 <Button
                   size="xs"
                   variant="ghost"

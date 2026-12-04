@@ -2,18 +2,36 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Box, Text, SimpleGrid, Stack, HStack, Button, Input } from "@chakra-ui/react";
+import LegacyComponents from "./LegacyComponents";
 
 type Props = {
   modelVideoUrl: string | null;
   pasName: string;
 };
 
-const isEmbedUrl = (url: string) => url.includes("/embed/");
+function safeSource(value: string | null) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (url.username || url.password || (url.protocol !== "https:" && !(local && url.protocol === "http:"))) return null;
+    if (url.pathname.includes("/embed/") && !["www.youtube.com", "www.youtube-nocookie.com"].includes(url.hostname)) return null;
+    return url.href;
+  } catch { return null; }
+}
 
-export default function PasVideoCompare({ modelVideoUrl, pasName }: Props) {
+export default function PasVideoCompare(props: Props) {
+  return <LegacyComponents><VideoComparison {...props} /></LegacyComponents>;
+}
+
+function VideoComparison({ modelVideoUrl: source, pasName }: Props) {
+  const modelVideoUrl = safeSource(source);
+  const embedded = Boolean(modelVideoUrl && new URL(modelVideoUrl).pathname.includes("/embed/"));
   const [myUrl, setMyUrl] = useState<string | null>(null);
   const [showOverlay, setShowOverlay] = useState(false);
   const [opacity, setOpacity] = useState(50);
+  const [modelError, setModelError] = useState(false);
+  const [ownError, setOwnError] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -23,6 +41,7 @@ export default function PasVideoCompare({ modelVideoUrl, pasName }: Props) {
 
   const handleMyFile = (file: File | null) => {
     if (!file) return;
+    setOwnError(false);
     setMyUrl(URL.createObjectURL(file));
   };
 
@@ -63,10 +82,10 @@ export default function PasVideoCompare({ modelVideoUrl, pasName }: Props) {
           </Text>
           {modelVideoUrl ? (
             <Box borderRadius="lg" overflow="hidden" aspectRatio={3 / 4} bg="black">
-              {isEmbedUrl(modelVideoUrl) ? (
-                <iframe src={modelVideoUrl} title={`${pasName} お手本動画`} allowFullScreen style={{ width: "100%", height: "100%" }} />
+              {embedded ? (
+                <iframe src={modelVideoUrl} title={`${pasName} お手本動画`} loading="lazy" allowFullScreen style={{ width: "100%", height: "100%" }} />
               ) : (
-                <video src={modelVideoUrl} controls playsInline style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                <video src={modelVideoUrl} controls playsInline preload="none" onError={() => setModelError(true)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
               )}
             </Box>
           ) : (
@@ -76,6 +95,7 @@ export default function PasVideoCompare({ modelVideoUrl, pasName }: Props) {
               </Text>
             </Box>
           )}
+          {modelError && <p role="alert">お手本動画を再生できませんでした。</p>}
         </Box>
 
         {/* 自分の動画 */}
@@ -85,7 +105,7 @@ export default function PasVideoCompare({ modelVideoUrl, pasName }: Props) {
           </Text>
           {myUrl ? (
             <Box borderRadius="lg" overflow="hidden" aspectRatio={3 / 4} bg="black">
-              <video src={myUrl} controls playsInline style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <video src={myUrl} controls playsInline preload="metadata" onError={() => setOwnError(true)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </Box>
           ) : (
             <Box
@@ -108,6 +128,7 @@ export default function PasVideoCompare({ modelVideoUrl, pasName }: Props) {
           )}
           <Input
             type="file"
+            aria-label={`${pasName}の比較用動画を選ぶ`}
             accept="video/*"
             size="xs"
             fontSize="10px"
@@ -115,16 +136,18 @@ export default function PasVideoCompare({ modelVideoUrl, pasName }: Props) {
             borderColor="pink.200"
             onChange={(e) => handleMyFile(e.target.files?.[0] ?? null)}
           />
+          {ownError && <p role="alert">動画を再生できませんでした。別のファイルを選んでください。</p>}
         </Box>
       </SimpleGrid>
 
       {/* 重ね合わせ比較（両方揃ったら表示） */}
-      {modelVideoUrl && !isEmbedUrl(modelVideoUrl) && myUrl && (
+      {modelVideoUrl && !embedded && myUrl && !modelError && !ownError && (
         <Box mt="3">
           <Button
             size="xs"
             variant="ghost"
             colorPalette="pink"
+            aria-expanded={showOverlay}
             px="0"
             fontWeight="600"
             onClick={() => setShowOverlay((v) => !v)}
@@ -178,6 +201,7 @@ export default function PasVideoCompare({ modelVideoUrl, pasName }: Props) {
                 </Text>
                 <input
                   type="range"
+                  aria-label="自分の動画の透明度"
                   min={0}
                   max={100}
                   value={opacity}

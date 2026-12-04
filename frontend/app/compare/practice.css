@@ -1,0 +1,76 @@
+.practice-page { max-width: 960px; padding-block: 2rem; }
+.practice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.practice-page h2, .practice-page h3 { color: var(--bijoux-dark); font-family: var(--font-serif); margin-bottom: .65rem; }
+.practice-page h2 { font-size: 1.4rem; }
+.practice-page h3 { font-size: 1.1rem; }
+.practice-section { border-top: 1px solid var(--bijoux-rule); margin-top: 1.5rem; padding-top: 1.25rem; }
+.practice-note { color: var(--bijoux-muted); font-size: .875rem; line-height: 1.7; margin-block: .6rem; }
+.practice-previews { margin-top: 1rem; }
+.practice-stage { position: relative; display: grid; place-items: center; overflow: hidden;
+  aspect-ratio: 4 / 3; max-height: 420px; background: var(--bijoux-accent); }
+.practice-stage > p { padding: 1rem; }
+.practice-stage > :is(video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.practice-stage:has(video) { background: #20191e; }
+.practice-composite { display: grid; max-width: 660px; margin-inline: auto; }
+.practice-composite[data-layout="overlay"] > .practice-comparison-track { grid-area: 1 / 1; }
+.practice-composite[data-layout="overlay"] > .practice-comparison-own { background: transparent; }
+.practice-composite[data-layout="side"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.practice-layer { pointer-events: none; }
+.practice-layer[hidden] { display: none; }
+.practice-stage [data-mirrored="true"] { transform: scaleX(-1); }
+.practice-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem 1rem; margin-block: .7rem; }
+.practice-control-set { min-width: 0; }
+.practice-check { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+.practice-page :is(select, textarea, input[type="number"], input[type="file"], input:not([type])) {
+  display: block; min-height: 44px; max-width: 100%; width: 100%; margin-top: .25rem; padding: .45rem;
+  background: var(--bijoux-paper); border: 1px solid var(--bijoux-rule); border-radius: 0;
+}
+.practice-page input[type="number"] { width: 8rem; }
+.practice-range { display: block; width: 100%; min-height: 30px; }
+.practice-controls button:disabled, .practice-control-set:disabled .bijoux-button { opacity: .55; }
+.practice-table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.practice-table :is(td, th) { border-bottom: 1px solid var(--bijoux-rule); text-align: left; padding: .5rem .2rem; }
+.practice-chart { display: block; width: 100%; height: 240px; background: var(--bijoux-paper); margin-block: .6rem; }
+.practice-save { display: grid; gap: .65rem; max-width: 520px; justify-items: start; }
+.practice-save label { width: 100%; }
+.practice-saved { display: block; max-width: 520px; margin-top: .75rem; }
+@container app (width <= 600px) {
+  .practice-grid { grid-template-columns: minmax(0, 1fr); }
+  .practice-chart { height: 200px; }
+}
+.practice-clip { min-width: 0; }
+.trim-editor {
+  display: grid;
+  gap: 0.55rem;
+  border: 1px solid var(--bijoux-rule);
+  padding: clamp(0.6rem, 2cqi, 1.1rem);
+  margin: 0.8rem 0 0;
+}
+.trim-editor legend { padding-inline: 0.35rem; color: var(--bijoux-main); }
+.trim-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  min-height: 3.25rem;
+  overflow: hidden;
+  background: var(--bijoux-accent);
+}
+.trim-strip img { display: block; width: 100%; height: 3.25rem; object-fit: cover; }
+.trim-selected { position: absolute; inset-block: 0; border: 3px solid #ffefce; box-shadow: 0 0 0 150px #2e1a26a0; }
+.trim-marker { position: absolute; top: 0; bottom: 0; width: 2px; background: #ffbc9d; }
+.trim-handle {
+  position: absolute;
+  inset-block: 0;
+  width: 23px;
+  background: #ffefce;
+  border: 1px solid var(--bijoux-main);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.trim-handle[data-edge="end"] { transform: translateX(-100%); }
+.trim-handle::before { content: ""; position: absolute; inset: 0.65rem 45%; background: var(--bijoux-main); }
+.trim-edge label:has(input[type="range"]) { display: block; color: var(--bijoux-main); }
+.trim-edge input[type="range"] { display: block; min-height: 44px; touch-action: pan-y; accent-color: var(--bijoux-main); }
+.trim-edge input[type="number"], .practice-detection input { max-width: 7rem; }
+.trim-editor .practice-controls { row-gap: 0.35rem; }
+.practice-detection { margin-block-start: 0.75rem; }

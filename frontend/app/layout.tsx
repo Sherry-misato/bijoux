@@ -2,13 +2,24 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "./providers";
 import SiteNav from "./components/SiteNav";
-import ViewModeToggleBar from "./components/ViewModeToggleBar";
 import ViewModeFrame from "./components/ViewModeFrame";
+import { PauseProvider } from "./pause/PauseProvider";
+import "./pause/pause.css";
+import "./science/science.css";
+import "./growth/growth.css";
+import { AccountProvider } from "./account/AccountProvider";
+import "./account/account.css";
+import PwaUpdates from "./notifications/PwaUpdates";
+import Link from "next/link";
+import Activity from "./operations/Activity";
+import { ja } from "./i18n/ja";
 
 export const metadata: Metadata = {
-  title: "bijyou（ビジュー）| バレエ上達サポート",
+  title: { default: "bijoux | バレエの練習と記録", template: "%s | bijoux" },
   description:
-    "パ辞書・お手本動画・レッスン日記・TODO・クイズで、バレエの学習サイクルを回すWebサイト",
+    "バレエとスポーツの動画比較、作業中の運動休憩、練習記録、運動と休息の研究記事。",
+  icons: { icon: "/icons/bijoux-192.png", apple: "/icons/bijoux-192.png" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "bijoux" },
 };
 
 export default function RootLayout({
@@ -19,13 +30,24 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body>
-        <Providers>
-          <ViewModeToggleBar />
+        <AccountProvider><Providers>
           <ViewModeFrame>
-            <SiteNav />
-            <main>{children}</main>
+            <PauseProvider>
+              <a className="skip-link" href="#main-content">{ja.navigation.skip}</a>
+              <SiteNav />
+              <PwaUpdates />
+              <Activity />
+              <main id="main-content" tabIndex={-1}>{children}</main>
+              <footer className="content-shell site-footer">
+                <nav aria-label={ja.navigation.footer}>
+                  <Link className="text-link" href="/feedback">{ja.navigation.feedback}</Link>
+                  <Link className="text-link" href="/privacy">{ja.navigation.privacy}</Link>
+                  <Link className="text-link" href="/terms">{ja.navigation.terms}</Link>
+                </nav>
+              </footer>
+            </PauseProvider>
           </ViewModeFrame>
-        </Providers>
+        </Providers></AccountProvider>
       </body>
     </html>
   );

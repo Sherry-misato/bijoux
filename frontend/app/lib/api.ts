@@ -1,3 +1,5 @@
+import { deviceGet, deviceSet, keys } from "../account/device";
+
 // FastAPIのベースURL
 // ローカル開発では localhost:8000、公開後はVercelの環境変数 NEXT_PUBLIC_API_URL に
 // Renderのバックエンドの実際のURL（例: https://bijyou-api.onrender.com）を設定する
@@ -44,9 +46,12 @@ export type QuizAnswerResult = {
 
 // 共通fetchラッパー：エラー時は例外を投げる
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const headers = new Headers(options?.headers);
+  if (options?.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers,
+    signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000),
   });
 
   if (!res.ok) {
@@ -59,42 +64,56 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 // ---- パ辞書 ----
-export const fetchPasList = () => request<Pas[]>("/pas");
-
-// 動画アップロードはJSONではなくFormDataで送るため、共通のrequest()は使わない
-export async function uploadPasVideo(pasId: number, file: File): Promise<Pas> {
-  const formData = new FormData();
-  formData.append("file", file);
-
-  const res = await fetch(`${API_BASE_URL}/pas/${pasId}/video`, {
-    method: "POST",
-    body: formData,
-  });
-
-  if (!res.ok) {
-    throw new Error(`動画のアップロードに失敗しました（${res.status}）`);
-  }
-  return res.json();
-}
+export const fetchPasList = (signal?: AbortSignal) => request<Pas[]>("/pas", { signal });
 
 // ---- レッスン日記 ----
-export const fetchLogs = () => request<LessonLog[]>("/logs");
-export const createLog = (data: { date: string; content: string }) =>
-  request<LessonLog>("/logs", { method: "POST", body: JSON.stringify(data) });
-export const deleteLog = (id: number) =>
-  request<{ message: string }>(`/logs/${id}`, { method: "DELETE" });
+const localRows = <T,>(key: string): T[] => JSON.parse(deviceGet(key) ?? "[]");
+const saveRows = <T,>(key: string, items: T[]) => deviceSet(key, JSON.stringify(items));
+const localId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
+
+export async function fetchLogs() {
+  return localRows<LessonLog>(keys.journal).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+}
+export async function createLog(data: { date: string; content: string }) {
+  const item = { ...data, id: localId(), created_at: new Date().toISOString() };
+  saveRows(keys.journal, [item, ...localRows<LessonLog>(keys.journal)]);
+  return item;
+}
+export async function updateLog(id: number, data: { date: string; content: string }) {
+  const rows = localRows<LessonLog>(keys.journal);
+  const existing = rows.find((item) => item.id === id);
+  if (!existing) throw new Error("日記が見つかりません");
+  const updated = { ...existing, ...data };
+  saveRows(keys.journal, rows.map((item) => item.id === id ? updated : item));
+  return updated;
+}
+export async function deleteLog(id: number) {
+  saveRows(keys.journal, localRows<LessonLog>(keys.journal).filter((item) => item.id !== id));
+  return { message: "削除しました" };
+}
 
 // ---- TODO ----
-export const fetchTodos = () => request<Todo[]>("/todos");
-export const createTodo = (content: string) =>
-  request<Todo>("/todos", { method: "POST", body: JSON.stringify({ content }) });
-export const updateTodo = (id: number, data: { content?: string; done?: boolean }) =>
-  request<Todo>(`/todos/${id}`, { method: "PUT", body: JSON.stringify(data) });
-export const deleteTodo = (id: number) =>
-  request<{ message: string }>(`/todos/${id}`, { method: "DELETE" });
+export async function fetchTodos() { return localRows<Todo>(keys.todos); }
+export async function createTodo(content: string) {
+  const item = { id: localId(), content, done: false, created_at: new Date().toISOString() };
+  saveRows(keys.todos, [item, ...localRows<Todo>(keys.todos)]);
+  return item;
+}
+export async function updateTodo(id: number, data: { content?: string; done?: boolean }) {
+  const rows = localRows<Todo>(keys.todos);
+  const existing = rows.find((item) => item.id === id);
+  if (!existing) throw new Error("課題が見つかりません");
+  const updated = { ...existing, ...data };
+  saveRows(keys.todos, rows.map((item) => item.id === id ? updated : item));
+  return updated;
+}
+export async function deleteTodo(id: number) {
+  saveRows(keys.todos, localRows<Todo>(keys.todos).filter((item) => item.id !== id));
+  return { message: "削除しました" };
+}
 
 // ---- クイズ ----
-export const fetchQuizQuestions = () => request<QuizQuestion[]>("/quiz");
+export const fetchQuizQuestions = (signal?: AbortSignal) => request<QuizQuestion[]>("/quiz", { signal });
 export const answerQuiz = (questionId: number, selectedIndex: number) =>
   request<QuizAnswerResult>("/quiz", {
     method: "POST",

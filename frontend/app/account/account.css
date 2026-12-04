@@ -1,0 +1,9 @@
+.account-page { max-width: 680px; padding-block: clamp(2rem, 6cqi, 4rem); }
+.account-form { display: grid; gap: .85rem; max-width: 440px; margin-block: 1rem; }
+.account-form button { justify-self: start; }
+.account-status { padding-block: 1.25rem; }
+.account-check { display: flex; align-items: flex-start; gap: .6rem; min-height: 44px; margin-block: .65rem; }
+.account-check input { margin-top: .25rem; }
+.account-section { border-top: 1px solid var(--bijoux-rule); margin-block: 1.1rem; padding-top: 1rem; }
+.account-section h2 { color: var(--bijoux-dark); font-size: 1.35rem; margin-bottom: .55rem; }
+.account-section p { line-height: 1.75; margin-block: .45rem; }

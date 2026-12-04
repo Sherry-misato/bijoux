@@ -1,103 +1,302 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+JP:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap");
-
 :root {
-  --bijyou-bg: #fffaf9;
-  --bijyou-bg-soft: #fdf1f4;
-  --bijyou-pink-100: #f6dbe4;
-  --bijyou-pink-300: #eda9bf;
-  --bijyou-pink-500: #d97ca0;
-  --bijyou-pink-700: #a84f72;
-  --bijyou-gold: #c9a66b;
-  --bijyou-ink: #3c2e33;
-  --bijyou-ink-soft: #7a6670;
+  color-scheme: light;
+  --bijoux-main: #60333e;
+  --bijoux-dark: #43252f;
+  --bijoux-bg: #f8f4ed;
+  --bijoux-accent: #eddee0;
+  --bijoux-rule: #cbb9b4;
+  --bijoux-ink: #41353a;
+  --bijoux-muted: #6d5b61;
+  --bijoux-paper: #fffcf7;
+  --font-display: Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --font-ui: system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  padding: 0;
+html, body {
   margin: 0;
-  color: var(--bijyou-ink);
-  font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
-  -webkit-font-smoothing: antialiased;
-
-  /* うっすらとしたチュール（レース）風の背景模様 */
-  background-color: var(--bijyou-bg);
-  background-image: radial-gradient(circle at 1px 1px, rgba(217, 124, 160, 0.10) 1px, transparent 0),
-    radial-gradient(circle at 900px 300px, rgba(201, 166, 107, 0.08) 0, transparent 45%),
-    radial-gradient(circle at 100px 800px, rgba(217, 124, 160, 0.07) 0, transparent 40%);
-  background-size: 22px 22px, 100% 100%, 100% 100%;
-  background-attachment: fixed;
+  background: var(--bijoux-bg);
+  color: var(--bijoux-ink);
+  font-family: var(--font-ui);
 }
 
-h1,
-h2,
-h3,
-.font-display {
-  font-family: "Cormorant Garamond", "Noto Serif JP", serif;
-  letter-spacing: 0.02em;
+body { accent-color: var(--bijoux-main); }
+:where(*, *::before, *::after) { box-sizing: border-box; }
+:where(h1, h2, h3, h4, p, figure, dl, dd) { margin: 0; }
+:where(button, input, select, textarea) { color: inherit; font: inherit; }
+:where(button) { cursor: pointer; }
+:where(button:disabled) { cursor: default; }
+:where(button.text-link) { background: none; border: 0; padding: 0; }
+:where(fieldset) { min-width: 0; }
+:where(img, video, canvas) { max-width: 100%; }
+[hidden] { display: none !important; }
+::selection { background: var(--bijoux-accent); color: var(--bijoux-dark); }
+:focus-visible { outline: 2px solid var(--bijoux-main); outline-offset: 4px; }
+h1, h2, h3, .font-display { font-family: var(--font-display); }
+a { color: inherit; }
+
+.site-frame {
+  container: app / inline-size;
+  min-height: 100dvh;
+  margin-inline: auto;
+  --chakra-colors-pink-50: var(--bijoux-paper);
+  --chakra-colors-pink-100: var(--bijoux-rule);
+  --chakra-colors-pink-200: var(--bijoux-rule);
+  --chakra-colors-pink-300: var(--bijoux-rule);
+  --chakra-colors-pink-400: #8d636b;
+  --chakra-colors-pink-500: var(--bijoux-main);
+  --chakra-colors-pink-600: var(--bijoux-main);
+  --chakra-colors-pink-700: var(--bijoux-dark);
+  --chakra-colors-pink-solid: var(--bijoux-main);
+  --chakra-colors-pink-contrast: var(--bijoux-paper);
+  --chakra-colors-pink-fg: var(--bijoux-dark);
+  --chakra-colors-pink-muted: var(--bijoux-accent);
+  --chakra-colors-pink-subtle: var(--bijoux-accent);
+  --chakra-colors-pink-emphasized: var(--bijoux-rule);
+  --chakra-colors-pink-focus-ring: var(--bijoux-main);
 }
 
-a {
-  color: inherit;
+.site-frame[data-view="mobile"] { max-width: 390px; }
+.site-frame[data-view="desktop"] { max-width: 1160px; }
+.site-header { border-bottom: 1px solid var(--bijoux-rule); }
+.site-header-inner, .content-shell {
+  width: min(100% - 64px, 1160px);
+  margin-inline: auto;
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 82px;
+  gap: 24px;
+}
+
+.wordmark {
+  font: 500 3.2rem/1 Georgia, serif;
+  letter-spacing: -0.08em;
+  color: var(--bijoux-main);
+  padding: 0 0.08em 0.12em 0;
   text-decoration: none;
 }
 
-::selection {
-  background: var(--bijyou-pink-300);
-  color: white;
+.site-nav { display: flex; gap: clamp(1rem, 4cqi, 3rem); }
+.site-nav a {
+  display: block;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid transparent;
+  font: 600 1.25rem/1.2 var(--font-display);
+  text-decoration: none;
+}
+.site-nav a:hover, .site-nav a[data-active="true"] {
+  border-color: var(--bijoux-main);
+  color: var(--bijoux-main);
+}
+.site-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
+.site-shortcut {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid transparent;
+  color: var(--bijoux-main);
+  font: 600 1.15rem var(--font-display);
+}
+.site-shortcut:hover, .site-shortcut[aria-current="page"], .site-shortcut[data-active="true"] {
+  border-color: var(--bijoux-main);
 }
 
-/* カードのふわっと浮き上がるホバー演出（.bijyou-card を付けたBoxに適用） */
-.bijyou-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border-radius: 22px !important;
+.home { padding-block: clamp(2rem, 5cqi, 5rem) 3rem; }
+.home-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 390px;
+  background: var(--bijoux-accent);
 }
-.bijyou-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -8px rgba(168, 79, 114, 0.28);
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1.5rem, 5cqi, 4.5rem);
+  min-width: 0;
 }
+.home-date {
+  font-size: 0.875rem;
+  letter-spacing: 0.09em;
+  color: var(--bijoux-main);
+}
+.home h1 {
+  color: var(--bijoux-dark);
+  font: 500 clamp(2.25rem, 5.1cqi, 4.6rem)/1.25 var(--font-serif);
+  margin-block: 0.75rem 1.25rem;
+}
+.hero-image {
+  background: #c3ac91 url("/studio-editorial.webp") center 46% / cover no-repeat;
+  min-height: 220px;
+}
+.today-records { width: 100%; }
+.home-retry { min-height: 44px; }
+.practice-list, .record-list { list-style: none; padding: 0; margin: 0; }
+.practice-list li, .record-list p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.practice-list li + li { border-top: 1px solid var(--bijoux-rule); margin-top: 0.5rem; padding-top: 0.5rem; }
+.hero-actions, .goal-actions, .section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  flex-wrap: wrap;
+}
+.hero-actions { margin-top: 1.5rem; }
+.bijoux-button, .bijoux-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.65rem 1.05rem;
+  background: var(--bijoux-main);
+  color: var(--bijoux-paper);
+  border: 1px solid var(--bijoux-main);
+  border-radius: 0;
+  font: 500 0.875rem/1.35 var(--font-ui);
+  text-decoration: none;
+}
+.bijoux-button:hover, .bijoux-primary:hover { background: var(--bijoux-dark); }
+.bijoux-button:disabled { opacity: 0.6; cursor: default; }
+.secondary { background: transparent; color: var(--bijoux-main); }
+.secondary:hover { color: var(--bijoux-paper); }
+.text-link, .section-link {
+  color: var(--bijoux-main);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  font-size: 0.875rem;
+}
+.section-link { display: inline-block; margin-bottom: 1rem; }
 
-/* メインボタンの繊細なグラデーション（.bijyou-btn-cute を付けたButtonに適用） */
-.bijyou-btn-cute {
-  background: linear-gradient(135deg, #eda9bf 0%, #d97ca0 100%) !important;
-  border: none !important;
-  color: white !important;
-  transition: filter 0.15s ease, transform 0.1s ease !important;
+.home-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: clamp(2rem, 6cqi, 5.5rem);
+  row-gap: 2rem;
+  margin-top: clamp(2rem, 4cqi, 4rem);
 }
-.bijyou-btn-cute:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+.home-columns section { border-top: 1px solid var(--bijoux-rule); padding-top: 1.25rem; }
+.home h2 {
+  font: 500 clamp(1.25rem, 2.1cqi, 1.75rem)/1.5 var(--font-serif);
+  color: var(--bijoux-dark);
+  margin-bottom: 1rem;
 }
+.section-heading { justify-content: space-between; margin-bottom: 1rem; }
+.section-heading h2 { margin: 0; }
+.weekly-goal textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--bijoux-rule);
+  padding: 0.75rem;
+  background: var(--bijoux-paper);
+  border-radius: 0;
+}
+.goal-actions { margin-top: 0.65rem; }
+.goal-actions p { font-size: 0.875rem; color: var(--bijoux-muted); }
+.record-list li {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, max-content) 1fr;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--bijoux-rule);
+  padding-block: 0.65rem;
+}
+.record-list time { font-size: 0.875rem; color: var(--bijoux-muted); font-variant-numeric: tabular-nums; }
+.home-links { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2.5rem; }
+.home-links a { color: var(--bijoux-main); text-decoration: underline; text-underline-offset: 0.3em; }
 
-/* ボタンの繊細なグラデーションホバー（Chakraのsolid pinkボタンに重ねて適用） */
-.bijyou-fade-in {
-  animation: bijyouFadeIn 0.35s ease both;
+.page-header {
+  border-bottom: 1px solid var(--bijoux-rule);
+  padding-block: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
 }
-@keyframes bijyouFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+.page-header h1 {
+  color: var(--bijoux-dark);
+  font: 500 clamp(1.85rem, 4cqi, 3.25rem)/1.25 var(--font-serif);
+  margin-bottom: 0.75rem;
+}
+.page-header p { max-width: 65ch; line-height: 1.8; }
+.profile-page { padding-block: 2rem; }
+.view-options {
+  border: 1px solid var(--bijoux-rule);
+  padding: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+.view-options legend { padding-inline: 0.5rem; }
+.view-options label { display: flex; gap: 0.5rem; align-items: center; min-height: 44px; }
+.bijoux-panel { background: var(--bijoux-paper); border-radius: 0; box-shadow: none; }
+.site-footer { border-top: 1px solid var(--bijoux-rule); padding-block: 1.1rem; }
+.site-footer nav, .home-purpose-options { display: flex; gap: 0.5rem 1.25rem; flex-wrap: wrap; align-items: center; }
+.site-footer a, .home-preferences button.text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.home-preferences { position: relative; margin-top: 0.75rem; }
+.home-guide {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 5;
+  padding: clamp(1rem, 3cqi, 1.5rem);
+  background: var(--bijoux-paper);
+  border: 1px solid var(--bijoux-rule);
+}
+.home-guide button.text-link { margin-inline-end: 1.5rem; }
+.home-guide button[aria-pressed="true"] { background: var(--bijoux-main); color: var(--bijoux-paper); }
+.dictionary { padding-block: clamp(1.5rem, 4cqi, 3rem); }
+.dictionary-search { display: flex; align-items: end; gap: 0.8rem 2rem; flex-wrap: wrap; }
+.dictionary-search label { flex: 1 1 16rem; min-width: 0; }
+.dictionary-search a { display: inline-flex; align-items: center; min-height: 44px; }
+.dictionary-status { margin-block: 0.75rem; color: var(--bijoux-muted); }
+.dictionary-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr); gap: 1rem 2rem; border-top: 1px solid var(--bijoux-rule); padding-block: 1.5rem; }
+.dictionary-entry h2 { font: italic 500 clamp(1.5rem, 3cqi, 2.25rem)/1.2 var(--font-display); color: var(--bijoux-dark); }
+.dictionary-entry header p, .dictionary-origin { color: var(--bijoux-muted); }
+.dictionary-copy { overflow-wrap: anywhere; display: grid; gap: 0.75rem; }
+.dictionary-copy dl { display: grid; gap: 0.5rem; }
+.dictionary-copy dl > div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; }
+.dictionary-copy dt, .dictionary-copy summary { color: var(--bijoux-main); }
+.dictionary-copy summary { cursor: pointer; padding-block: 0.65rem; min-height: 44px; }
+.dictionary-filters { display: flex; gap: 0.75rem 1.25rem; flex-wrap: wrap; align-items: end; margin-block: 0.75rem; }
+.dictionary-action { display: inline-flex; align-items: center; min-height: 44px; }
+.dictionary-action[aria-pressed="true"] { font-weight: 700; }
+.dictionary-entry p.dictionary-meta { color: var(--bijoux-main); font-size: 0.8rem; margin-block-start: 0.5rem; }
+.skip-link { position: absolute; inset: 0 auto auto 1rem; z-index: 20; padding: 0.75rem; background: var(--bijoux-paper); transform: translateY(-110%); }
+.skip-link:focus { transform: translateY(0); }
+.bijoux-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.profile-progress { border-top: 1px solid var(--bijoux-rule); margin-top: 2rem; padding-top: 1rem; }
+.profile-progress h2 { font: 500 1.4rem var(--font-serif); margin-bottom: 0.75rem; }
+.profile-progress p { margin-bottom: 0.5rem; }
+.site-frame :is(.chakra-input, .chakra-textarea, .chakra-button, .chakra-badge) { border-radius: 0; }
+
+@container app (width <= 700px) {
+  .site-header-inner, .content-shell { width: calc(100% - 36px); }
+  .site-header-inner { min-height: 64px; }
+  .wordmark { font-size: 2.65rem; }
+  .site-nav {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    width: min(100%, 700px);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--bijoux-rule);
+    background: var(--bijoux-bg);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .site-nav a { display: grid; place-items: center; text-align: center; font-size: 0.8rem; min-height: 48px; padding: 0.5rem 0.15rem; }
+  .site-nav a[data-active="true"] { background: var(--bijoux-accent); }
+  .site-footer { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .site-frame { scroll-padding-bottom: 56px; }
+  .home-hero, .home-columns { grid-template-columns: minmax(0, 1fr); }
+  .dictionary-entry { grid-template-columns: minmax(0, 1fr); }
+  .bijoux-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-image { min-height: clamp(175px, 52cqi, 310px); }
+  .hero-copy { padding: 1.5rem; }
+  .home h1 { font-size: 2.2rem; }
 }
-
-/* スクロールバーも上品に */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bijyou-bg-soft);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--bijyou-pink-300);
-  border-radius: 999px;
-  border: 2px solid var(--bijyou-bg-soft);
-}
+.site-frame[data-view="mobile"] .site-nav { max-width: 390px; }

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import {
   Box,
   Container,
-  Heading,
   Text,
   Stack,
   Spinner,
@@ -35,6 +34,7 @@ export default function TodoPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Load device records after hydration.
     loadTodos();
   }, []);
 
@@ -80,24 +80,23 @@ export default function TodoPage() {
   };
 
   return (
-    <Container maxW="640px" px={{ base: "4", md: "6" }} py="8">
+    <Container className="content-shell" maxW="640px" px="0" py="8">
       <PageHeader
-        emoji="🎀"
-        frenchSubtitle="Mes objectifs"
         title="TODO"
         description="次回の練習で意識したい課題を管理しましょう。"
       />
 
-      <Box bg="white" borderWidth="1px" borderColor="pink.100" borderRadius="xl" p="5" boxShadow="sm" mb="8" className="bijyou-card">
+      <Box bg="white" borderWidth="1px" borderColor="pink.100" borderRadius="xl" p="5" boxShadow="sm" mb="8" className="bijoux-panel">
         <HStack>
           <Input
+            aria-label="次回の練習課題"
             placeholder="例：ピルエットで軸をまっすぐにする"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             borderColor="pink.200"
           />
-          <Button className="bijyou-btn-cute" colorPalette="pink" onClick={handleAdd} loading={submitting} disabled={!content.trim()}>
+          <Button className="bijoux-primary" colorPalette="pink" onClick={handleAdd} loading={submitting} disabled={!content.trim()}>
             追加
           </Button>
         </HStack>
@@ -126,7 +125,7 @@ export default function TodoPage() {
           {todos.map((todo) => (
             <HStack
               key={todo.id}
-              className="bijyou-card"
+              className="bijoux-panel"
               bg="white"
               borderWidth="1px"
               borderColor="pink.100"

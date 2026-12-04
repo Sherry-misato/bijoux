@@ -3,12 +3,16 @@ frontend/node_modules/
 frontend/.next/
 frontend/out/
 frontend/.env*.local
+frontend/. env.local
+frontend/.env
 
 # Backend (Python)
 backend/__pycache__/
 backend/*.pyc
 backend/.venv/
 backend/.env
+backend/.science-data/
+backend/.env.science
 
 # OS
 .DS_Store
