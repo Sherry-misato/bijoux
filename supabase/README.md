@@ -1,6 +1,6 @@
 # bijoux Account の設定
 
-`frontend` で `npm run check:supabase` を実行すると、環境変数の読み込み、Authの応答、公開キーでのデータAPIの状態を読み取り専用で確認できます。URL・キーの値は表示しません。接続後も `profiles missing from API schema` と出る場合は、下記のSQLを適用したプロジェクトと `.env.local` の接続先が一致しているか確認してください。適用後に `profiles access denied to guests` と表示されるのは、ゲストに個人テーブルの読み取り権限を付与していないためです。
+`frontend` で `npm run check:supabase` を実行すると、DNS、Authの応答とプロバイダー設定、公開キーでのData APIの状態を読み取り専用で確認できます。URL・キーの値は表示しません。 `profiles` 等に `missing from API schema` と出る場合は、SQLの適用先と `.env.local` の接続先、公開対象スキーマを照合してください。個人テーブルには `access denied to guests`、公開ポーズカタログには `public read available` を期待します。実アカウントのOAuth、メール配信、RLSは別試験です。
 
 ## Supabase
 

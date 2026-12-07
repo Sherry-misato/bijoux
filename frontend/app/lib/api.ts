@@ -1,11 +1,5 @@
 import { deviceGet, deviceSet, keys } from "../account/device";
 
-// FastAPIのベースURL
-// ローカル開発では localhost:8000、公開後はVercelの環境変数 NEXT_PUBLIC_API_URL に
-// Renderのバックエンドの実際のURL（例: https://bijyou-api.onrender.com）を設定する
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
-// 型定義（DBのモデルに対応）
 export type Pas = {
   id: number;
   french: string;
@@ -38,33 +32,6 @@ export type QuizQuestion = {
   choices: string[];
   answer_index: number;
 };
-
-export type QuizAnswerResult = {
-  correct: boolean;
-  correct_index: number;
-};
-
-// 共通fetchラッパー：エラー時は例外を投げる
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const headers = new Headers(options?.headers);
-  if (options?.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-    signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000),
-  });
-
-  if (!res.ok) {
-    throw new Error(`APIエラーが発生しました（${res.status}）`);
-  }
-
-  // DELETEなどでbodyが無い場合の対策
-  const text = await res.text();
-  return text ? (JSON.parse(text) as T) : (undefined as T);
-}
-
-// ---- パ辞書 ----
-export const fetchPasList = (signal?: AbortSignal) => request<Pas[]>("/pas", { signal });
 
 // ---- レッスン日記 ----
 const localRows = <T,>(key: string): T[] => JSON.parse(deviceGet(key) ?? "[]");
@@ -111,11 +78,3 @@ export async function deleteTodo(id: number) {
   saveRows(keys.todos, localRows<Todo>(keys.todos).filter((item) => item.id !== id));
   return { message: "削除しました" };
 }
-
-// ---- クイズ ----
-export const fetchQuizQuestions = (signal?: AbortSignal) => request<QuizQuestion[]>("/quiz", { signal });
-export const answerQuiz = (questionId: number, selectedIndex: number) =>
-  request<QuizAnswerResult>("/quiz", {
-    method: "POST",
-    body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }),
-  });

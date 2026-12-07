@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
 const base = new URL(process.env.BIJOUX_TEST_URL ?? "http://127.0.0.1:3000").origin;
-const api = new URL(process.env.BIJOUX_TEST_API ?? "http://localhost:8000").origin;
 const browser = await chromium.launch({
   ...(process.env.BIJOUX_CHROME_PATH ? { executablePath: process.env.BIJOUX_CHROME_PATH } : { channel: "chrome" }),
 });
@@ -13,33 +12,31 @@ const pages = readdirSync(new URL("../app", import.meta.url), { recursive: true 
   .map((name) => "/" + name.replaceAll("\\", "/").replace(/\/?page\.tsx$/, ""));
 pages.push(...["36044424", "36434768", "25596964", "22374636"].map((id) => "/science/" + id));
 
-async function fixture(context) {
-  let attempts = 0;
-  await context.route(api + "/pas", (route) => {
-    attempts++;
-    return route.fulfill({ status: attempts === 1 ? 503 : 200,
-      headers: { "Access-Control-Allow-Origin": base }, json: attempts === 1 ? {} : [{
-        id: 1, french: "Plié", japanese: "プリエ", french_meaning: "曲げる",
-        meaning: "膝を曲げる", movement: "浅く曲げて戻す", caution: "無理に外へ開かない",
-        used_scene: "バーレッスン", sample_video_url: null,
-      }] });
-  });
-  await context.route(api + "/quiz", (route) => route.fulfill({
-    headers: { "Access-Control-Allow-Origin": base },
-    json: [{ id: 1, question: "プリエの意味は？", choices: ["膝を曲げる", "足を伸ばす"] }],
-  }));
-}
-
 try {
   for (const viewport of [{ width: 360, height: 800 }, { width: 1440, height: 900 }]) {
     const context = await browser.newContext({ viewport, timezoneId: "Asia/Tokyo" });
-    await fixture(context);
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const errors = [];
+    const failedChunks = new Set();
     const links = new Set();
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("response", (response) => {
+      const url = new URL(response.url());
+      if (url.origin === base && url.pathname.startsWith("/_next/static/") && response.status() >= 400) {
+        failedChunks.add(response.status() + " " + url.pathname);
+      }
+    });
 
+    await page.goto(base);
+    await page.waitForFunction(() => navigator.serviceWorker?.controller?.scriptURL === location.origin + "/sw.js");
+    await context.setOffline(true);
+    try {
+      await page.goto(base + "/learn?offline-test=1");
+      await page.getByRole("heading", { name: "接続を確認してください" }).waitFor();
+    } finally {
+      await context.setOffline(false);
+    }
     await page.goto(base);
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.textContent), "本文へ移動");
@@ -66,11 +63,15 @@ try {
     assert.equal(await page.getByRole("textbox", { name: "今週の目標" }).inputValue(), "テスト用の練習目標");
 
     await page.goto(base + "/learn");
-    await page.getByRole("alert").getByRole("button", { name: "再読み込み" }).click();
+    assert.equal(await page.locator(".dictionary-entry").count(), 20);
+    assert.equal(await page.locator(".dictionary video").count(), 4);
+    assert.equal(await page.locator(".dictionary img").count(), 0);
     await page.getByRole("searchbox").fill("plie");
     const entry = page.locator("article").filter({ has: page.getByRole("heading", { name: "Plié", exact: true }) });
     await entry.waitFor();
-    assert.equal(await page.locator(".dictionary img, .dictionary video").count(), 0);
+    await entry.getByText("どの場面で使われる？", { exact: true }).click();
+    await entry.getByText(/『白鳥の湖』群舞/).waitFor();
+    assert.equal(await entry.locator("video").getAttribute("src"), "/dictionary-videos/Plie_Ex.mp4");
     await entry.getByRole("button", { name: "お気に入り", exact: true }).click();
     await page.getByRole("checkbox", { name: "お気に入りのみ" }).check();
     await page.getByLabel("カテゴリー").selectOption("基本動作");
@@ -80,7 +81,7 @@ try {
     const journalLink = await entry.getByRole("link", { name: "日記に用語を使う" }).getAttribute("href");
     await entry.getByRole("link", { name: "この用語のクイズ" }).click();
     await page.getByRole("heading", { name: /Plié（プリエ）/ }).waitFor();
-    await page.getByText("膝を曲げる動作。", { exact: true }).click();
+    await page.getByText("膝を曲げる基本動作", { exact: true }).click();
     await page.getByRole("button", { name: "回答する" }).click();
     await page.getByText("正解です！", { exact: true }).waitFor();
     await page.goto(base + journalLink);
@@ -114,6 +115,27 @@ try {
     await page.getByText("テスト用の練習日記", { exact: true }).waitFor();
     await page.goto(base + "/growth/calendar");
     await page.getByText("テスト用の練習日記", { exact: true }).waitFor();
+
+    await page.goto(base + "/todo");
+    const task = "テスト用の練習課題";
+    const todoInput = page.getByRole("textbox", { name: "次回の練習課題" });
+    const todoCheck = page.getByRole("checkbox", { name: task, exact: true });
+    const emptyTodo = page.getByText(/まだTODOがありません/);
+    await emptyTodo.waitFor();
+    await todoInput.fill(task);
+    await page.getByRole("button", { name: "追加", exact: true }).click();
+    for (const done of [true, false, true]) {
+      await page.getByText(task, { exact: true }).click();
+      await page.getByRole("checkbox", { name: task, exact: true, checked: done }).waitFor({ state: "attached" });
+    }
+    await page.reload();
+    await todoCheck.waitFor({ state: "attached" });
+    assert.equal(await todoCheck.isChecked(), true);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "削除", exact: true }).click();
+    await emptyTodo.waitFor();
+    await page.reload();
+    await emptyTodo.waitFor();
 
     await page.goto(base + "/pause");
     await page.clock.install({ time: new Date("2026-12-04T12:00:00+09:00") });
@@ -160,7 +182,8 @@ try {
     assert.equal((await context.request.get(base + "/science/not-a-paper")).status(), 404);
     assert.equal((await context.request.get(base + "/admin/export?kind=usage")).status(), 403);
     assert.deepEqual(errors, []);
-    console.log(`${viewport.width}px: ${pages.length} pages, ${links.size} internal URLs, onboarding, dictionary, video comparison, timer and local records passed`);
+    assert.deepEqual([...failedChunks], []);
+    console.log(`${viewport.width}px: ${pages.length} pages, ${links.size} internal URLs, onboarding, dictionary, video comparison, timer, local records, TODO CRUD, automatic Service Worker and offline fallback passed`);
     await context.close();
   }
 } finally { await browser.close(); }

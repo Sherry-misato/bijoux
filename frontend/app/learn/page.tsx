@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { fetchPasList } from "../lib/api";
 import PageHeader from "../components/PageHeader";
 import { deviceEvent, deviceGet, deviceSet } from "../account/device";
-import { byTermId, combineTerms, normalize, reference, terms, type Term } from "./terms";
+import { normalize, reference, terms, type Term } from "./terms";
 
 const favoritesKey = "bijoux-dictionary-favorites-v1";
 const alphabet = new Intl.Collator("fr", { sensitivity: "base" });
@@ -50,24 +49,28 @@ function DictionaryEntry({ entry, saved, toggle }: { entry: Term; saved: boolean
           {entry.origin && <div><dt>語義</dt><dd>{entry.origin}</dd></div>}
           <div><dt>動き方</dt><dd>{entry.movement}</dd></div>
           <div><dt>注意点</dt><dd>{entry.caution}</dd></div>
-          {entry.scene && <div><dt>使用場面</dt><dd>{entry.scene}</dd></div>}
         </dl>
         <div className="practice-controls">
-          {byTermId(entry.id) && <>
-            <Link className="text-link dictionary-action" href={"/quiz?term=" + encodeURIComponent(entry.id)}>この用語のクイズ</Link>
-            <Link className="text-link dictionary-action" href={"/logs?term=" + encodeURIComponent(entry.id) + "#new-log"}>日記に用語を使う</Link>
-          </>}
+          <Link className="text-link dictionary-action" href={"/quiz?term=" + encodeURIComponent(entry.id)}>この用語のクイズ</Link>
+          <Link className="text-link dictionary-action" href={"/logs?term=" + encodeURIComponent(entry.id) + "#new-log"}>日記に用語を使う</Link>
           <Link className="text-link dictionary-action" href="/compare">Practiceで動画を比較する</Link>
         </div>
       </details>
+      {entry.scene && <details>
+        <summary>どの場面で使われる？</summary>
+        <p>{entry.scene}</p>
+      </details>}
+      {entry.video && <figure className="dictionary-video">
+        <figcaption>お手本動画</figcaption>
+        <video src={entry.video} controls playsInline preload="none"
+          aria-label={entry.japanese + "のお手本動画"} />
+      </figure>}
     </div>
   </article>;
 }
 
 export default function LearnPage() {
-  const [entries, setEntries] = useState<Term[]>(() => [...terms]);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const entries = terms;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [level, setLevel] = useState("");
@@ -75,16 +78,6 @@ export default function LearnPage() {
   const [onlySaved, setOnlySaved] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [storageError, setStorageError] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchPasList(controller.signal).then((remote) => {
-      if (!controller.signal.aborted) setEntries(combineTerms(remote));
-    }).catch(() => {
-      if (!controller.signal.aborted) setFailed(true);
-    });
-    return () => controller.abort();
-  }, [attempt]);
 
   useEffect(() => {
     const read = () => {
@@ -119,6 +112,7 @@ export default function LearnPage() {
     && (!search || [entry.french, entry.japanese, entry.meaning].some((value) => normalize(value).includes(search))))
     .sort((a, b) => alphabet.compare(a.french, b.french) * (descending ? -1 : 1));
   return <div className="content-shell dictionary">
+    <p className="dictionary-kicker" lang="fr">Le vocabulaire du ballet</p>
     <PageHeader title="パ辞書" description="フランス語の名称から、バレエの動きと用語を調べる。" />
     <div className="dictionary-search">
       <label className="growth-field">パの名前または意味<input type="search" value={query}
@@ -139,10 +133,6 @@ export default function LearnPage() {
       </select></label>
       <label className="practice-check"><input type="checkbox" checked={onlySaved} onChange={(event) => setOnlySaved(event.target.checked)} />お気に入りのみ</label>
     </div>
-    {failed && <div role="alert" className="dictionary-status">
-      <p>追加データに接続できません。同梱の用語は引き続き利用できます。</p>
-      <button type="button" className="text-link dictionary-action" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>再読み込み</button>
-    </div>}
     {storageError && <p role="alert">この端末のお気に入りを読み込み、または保存できませんでした。</p>}
     <p role="status" className="dictionary-status">{matches.length ? matches.length + "件" : "この検索に一致するパはありません。"}</p>
     {matches.map((entry) => <DictionaryEntry key={entry.id} entry={entry}

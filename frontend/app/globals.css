@@ -247,6 +247,8 @@ a { color: inherit; }
 .home-guide button.text-link { margin-inline-end: 1.5rem; }
 .home-guide button[aria-pressed="true"] { background: var(--bijoux-main); color: var(--bijoux-paper); }
 .dictionary { padding-block: clamp(1.5rem, 4cqi, 3rem); }
+.dictionary-kicker { font: italic 500 1rem var(--font-display); color: var(--bijoux-main); }
+.dictionary-kicker + .page-header { padding-top: 0.35rem; }
 .dictionary-search { display: flex; align-items: end; gap: 0.8rem 2rem; flex-wrap: wrap; }
 .dictionary-search label { flex: 1 1 16rem; min-width: 0; }
 .dictionary-search a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -254,7 +256,10 @@ a { color: inherit; }
 .dictionary-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr); gap: 1rem 2rem; border-top: 1px solid var(--bijoux-rule); padding-block: 1.5rem; }
 .dictionary-entry h2 { font: italic 500 clamp(1.5rem, 3cqi, 2.25rem)/1.2 var(--font-display); color: var(--bijoux-dark); }
 .dictionary-entry header p, .dictionary-origin { color: var(--bijoux-muted); }
-.dictionary-copy { overflow-wrap: anywhere; display: grid; gap: 0.75rem; }
+.dictionary-copy { font-family: var(--font-serif); overflow-wrap: anywhere; display: grid; gap: 0.75rem; }
+.dictionary-video { margin: 0; width: min(100%, 28rem); }
+.dictionary-video figcaption { color: var(--bijoux-main); margin-bottom: 0.5rem; }
+.dictionary-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--bijoux-dark); }
 .dictionary-copy dl { display: grid; gap: 0.5rem; }
 .dictionary-copy dl > div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; }
 .dictionary-copy dt, .dictionary-copy summary { color: var(--bijoux-main); }

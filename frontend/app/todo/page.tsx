@@ -39,7 +39,7 @@ export default function TodoPage() {
   }, []);
 
   const handleAdd = async () => {
-    if (submitting || !content.trim()) return;
+    if (loading || submitting || !content.trim()) return;
     setSubmitting(true);
     try {
       await createTodo(content);
@@ -86,17 +86,18 @@ export default function TodoPage() {
         description="次回の練習で意識したい課題を管理しましょう。"
       />
 
-      <Box bg="white" borderWidth="1px" borderColor="pink.100" borderRadius="xl" p="5" boxShadow="sm" mb="8" className="bijoux-panel">
+      <Box as="form" onSubmit={(event) => { event.preventDefault(); void handleAdd(); }}
+        bg="white" borderWidth="1px" borderColor="pink.100" borderRadius="xl" p="5" boxShadow="sm" mb="8" className="bijoux-panel">
         <HStack>
           <Input
             aria-label="次回の練習課題"
             placeholder="例：ピルエットで軸をまっすぐにする"
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+            disabled={loading || submitting}
             borderColor="pink.200"
           />
-          <Button className="bijoux-primary" colorPalette="pink" onClick={handleAdd} loading={submitting} disabled={!content.trim()}>
+          <Button type="submit" className="bijoux-primary" colorPalette="pink" loading={submitting} disabled={loading || !content.trim()}>
             追加
           </Button>
         </HStack>
@@ -137,19 +138,20 @@ export default function TodoPage() {
               <HStack gap="3">
                 <Checkbox.Root
                   checked={todo.done}
+                  disabled={busyId !== null}
                   onCheckedChange={() => handleToggle(todo)}
                   colorPalette="pink"
                 >
                   <Checkbox.HiddenInput />
                   <Checkbox.Control />
+                  <Checkbox.Label
+                    fontSize="sm"
+                    color={todo.done ? "gray.400" : "gray.700"}
+                    textDecoration={todo.done ? "line-through" : "none"}
+                  >
+                    {todo.content}
+                  </Checkbox.Label>
                 </Checkbox.Root>
-                <Text
-                  fontSize="sm"
-                  color={todo.done ? "gray.400" : "gray.700"}
-                  textDecoration={todo.done ? "line-through" : "none"}
-                >
-                  {todo.content}
-                </Text>
               </HStack>
               <Button
                 size="xs"

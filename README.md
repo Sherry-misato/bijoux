@@ -15,11 +15,10 @@
 
 ## ローカル起動
 
-Node.js 24 と、既存のFastAPIを利用する場合はPython 3.11以上・PostgreSQLが必要です。
+フロントエンドの起動にはNode.js 24を使用します。
 
-1. パ辞書・クイズを使う場合は、ルートで `docker compose up -d` を実行し、`backend/.env.example` を `backend/.env` にコピーします。次に `backend` で `python -m venv .venv` を実行し、仮想環境で `pip install -r requirements.txt` と `uvicorn main:app --host 127.0.0.1 --port 8000` を実行します。APIは起動時にパ辞書とクイズの初期データを準備します。
-2. `frontend/.env.example` を `frontend/.env.local` にコピーします。Supabaseを使用する場合は公開用のURLとキーを設定します。ゲストの記録はブラウザー内に保存され、アカウントのクラウド同期や健康記録・動画の送信は利用者が選択します。
-3. `frontend` で `npm ci` と `npm run dev` を実行し、`http://localhost:3000` を開きます。
+1. Supabaseを使用する場合は、`frontend/.env.example` を `frontend/.env.local` にコピーし、公開用のURLとキーを設定します。ゲストの記録はブラウザー内に保存され、アカウントのクラウド同期や健康記録・動画の送信は利用者が選択します。
+2. `frontend` で `npm ci` と `npm run dev` を実行し、`http://localhost:3000` を開きます。
 
 ```sh
 cd frontend
@@ -32,7 +31,9 @@ npm run build
 npm run start
 ```
 
-`npm run test:quality` はChromeを使用するブラウザー回帰テストです。アプリを別のターミナルで起動し、URLを変えた場合は `BIJOUX_TEST_URL`、Chromeの実行ファイルを明示する場合は `BIJOUX_CHROME_PATH` を設定します。辞書・クイズはブラウザー内でテスト応答を使います。ビルド時のAPI URLが既定値と異なる場合は `BIJOUX_TEST_API` を同じ値に設定してください。
+`npm run test:quality` はChromeを使用するブラウザー回帰テストです。アプリを別のターミナルで起動し、URLを変えた場合は `BIJOUX_TEST_URL`、Chromeの実行ファイルを明示する場合は `BIJOUX_CHROME_PATH` を設定します。
+
+本番ビルドを再検証するときは、先に起動済みの `npm run start` を停止し、`npm run build` が完了してから再起動します。同じ `.next` を配信中に上書きすると、起動済みサーバーが前のビルドのチャンクを参照して配信に失敗する場合があります。 [最終提出前の検証記録](docs/PBL_TEST_RESULTS.md)
 
 1.1では360pxと1440pxで29ページと31件の内部URLを確認しました。ローカル本番ビルドのホームをLighthouseのモバイル設定で測定した結果、Performanceは69から97、Accessibilityは100、Best Practicesは96から100、SEOは100でした。初回ガイドの選択はブラウザー内に保存され、ホームから変更できます。
 
@@ -54,7 +55,7 @@ npm run start
 | Supabase | `@supabase/supabase-js` 2.120.0、`@supabase/ssr` 0.12.7。メール認証、セッション、PostgreSQLのRLS、非公開Storage |
 | MediaPipe | `@mediapipe/tasks-vision` 0.10.21。端末のブラウザー上で姿勢点を推定 |
 | Web Pushとテスト | `web-push` 4.0.0でVAPID送信、Playwright Core 1.65.2でChromeの回帰テスト |
-| バックエンド | FastAPIとPostgreSQLで既存辞書・クイズを提供。ScienceはNode.js・SQLiteを使いPubMedの候補と公開記事を管理 |
+| データ | パ辞書とクイズはフロントエンドに同梱。ScienceはNode.js・SQLiteを使いPubMedの候補と公開記事を管理 |
 
 GoogleログインのOAuth 2.0はSupabase Authのプロバイダー経由です。コードにはGoogleログインとPKCEの認証コールバックがあり、独自のOAuthサーバーは実装していません。Googleを有効にするにはプロバイダー設定とリダイレクトURLの登録が必要です。メール登録、メール・パスワードでのログイン、パスワード再設定、ゲスト利用も用意しています。 [認証の設定](supabase/README.md)
 
@@ -64,7 +65,7 @@ GoogleログインのOAuth 2.0はSupabase Authのプロバイダー経由です�
 | --- | --- |
 | `frontend/app/` | App Routerの画面。ページ別の役割とURLは冒頭の表に記載 |
 | `frontend/app/compare/` | 比較画面、動画別の編集UI、姿勢推定、時間対応計算、関節角度グラフ |
-| `frontend/app/learn/`、`quiz/`、`logs/` | 検証済みの同梱辞書と追加API、辞書連携のクイズ、端末内の日記 |
+| `frontend/app/learn/`、`quiz/`、`logs/` | 同梱辞書、辞書連携のクイズ、端末内の日記 |
 | `frontend/app/account/`、`api/account/` | セッション確認、利用者単位の端末保存、同意後のクラウド同期、サーバー側の本人確認 |
 | `frontend/app/pause/`、`notifications/`、`growth/` | 期限起点の休憩タイマー、推薦、Push設定、活動記録の集計 |
 | `frontend/app/science/`、`admin/`、`feedback/` | 記事の検索・閲覧、運営権限、匿名フィードバック |
@@ -72,7 +73,7 @@ GoogleログインのOAuth 2.0はSupabase Authのプロバイダー経由です�
 
 ### アルゴリズムと実装上の工夫
 
-- **辞書**はUnicode正規化でラテン文字のアクセント差を吸収し、フランス語の照合規則で並べ替えます。同梱用語を先に表示し、既存APIの追加語と補足を統合します。お気に入りは端末内で管理し、用語クイズと日記への挿入は同じ用語IDを使います。
+- **辞書**はUnicode正規化でラテン文字のアクセント差を吸収し、フランス語の照合規則で並べ替えます。お気に入りは端末内で管理し、用語クイズと日記への挿入は同じ用語IDを使います。
 - **Practice**は動画ごとに元ファイルと別の区間を保存します。MediaPipeの姿勢点と関節角度を使い、骨盤中心・胴体の長さで特徴点を正規化して動き出し・終了の候補を検出します。等時間同期は区間の長さの比を利用し、DTWは端点を固定した動的計画法で時刻の対応を求めます。推定が不十分な場合は手動同期で調整できます。
 - **Pause**の推薦は時間・環境などの除外条件と重み付きルールで実装しています。運動が終了した場合は端末内で保存します。負荷や医療効果を自動採点する仕組みはありません。
 - **Science**はPubMedの取得候補をPMID・DOIで重複排除し、編集済みの記事を公開します。論文の日付とサイト上の更新日を区別し、運用者の確認後に公開します。
@@ -86,7 +87,9 @@ GoogleログインのOAuth 2.0はSupabase Authのプロバイダー経由です�
 
 公開前のローカル検証では、360pxと1440pxのChromeで29ページと71件の内部URLを確認し、辞書検索、お気に入り、クイズ、日記への遷移、Pauseの延期・停止・保存を実行しました。アカウントの画面操作は模擬応答、個人データと非公開動画の権限制御は隔離したローカルDBで確認しました。
 
-辞書本体には写真と動画表示枠を設けていません。比較操作はPracticeへ移動して行います。既存の `backend/static/videos/` のお手本動画は削除せず、ローカル検証に使用しました。公開リポジトリや配信環境に載せる前に、素材ごとに公開・再配布の許諾を確認してください。
+Learnのパ辞書は、旧版の初期登録4件とbijouxの既存16件を掲載します。旧版の辞書本文とクイズ3問は `frontend/app/learn/legacy-data.json`、お手本動画4本は `frontend/public/dictionary-videos/` に同梱しています。動画のある項目には再生コントロールが表示され、比較操作はPracticeで行います。
+
+旧版はFastAPIの `GET /pas`、`GET /pas/{id}`、`GET /quiz` でPostgreSQLから取得し、`POST /quiz` で正誤を判定していました。現在のLearnとクイズは同梱データを使用するため、ローカルでもVercelでもFastAPI、PostgreSQL、`NEXT_PUBLIC_API_URL` の設定は不要です。旧データベースに初期登録後の変更がある場合は、内容を確認したうえで同梱データと動画を更新します。
 
 ### Practiceの比較区間
 
@@ -102,7 +105,6 @@ Vercelの **Root Directory** は `frontend`、Node.jsは **24.x** にします�
 
 | 変数 | 用途 |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | パ辞書とクイズを提供する公開HTTPSのFastAPI URL |
 | `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Authとアカウント同期の公開設定 |
 | `NEXT_PUBLIC_BIJOUX_GOOGLE_ENABLED` | Googleプロバイダーの設定・検証後に `1` |
 | `SCIENCE_API_URL` | Next.jsサーバーから到達できるScienceの配信URL。未設定時は同梱記事 |
@@ -110,7 +112,7 @@ Vercelの **Root Directory** は `frontend`、Node.jsは **24.x** にします�
 | `WEB_PUSH_PUBLIC_KEY`、`WEB_PUSH_PRIVATE_KEY` | VAPID鍵の組。秘密鍵はサーバー専用 |
 | `WEB_PUSH_SUBJECT`、`WEB_PUSH_CRON_SECRET` | 送信元連絡先とCronの認証トークン。トークンはVaultと一致させる |
 
-FastAPIは別途稼働させ、`DATABASE_URL`、`PUBLIC_BASE_URL`、`CORS_ORIGINS` を設定します。公開環境のCORS許可先にはbijouxの公開オリジンを指定します。旧共有の日記・TODOと辞書動画の更新APIを運用者が利用する場合のみ、FastAPIに `LEGACY_DATA_OPERATOR_TOKEN` を設定します。
+旧APIを別途運用する場合は、FastAPIに `DATABASE_URL`、`PUBLIC_BASE_URL`、`CORS_ORIGINS` を設定します。旧共有の日記・TODOと辞書動画の更新APIを運用者が利用する場合は、`LEGACY_DATA_OPERATOR_TOKEN` も設定します。
 
 ## SupabaseとScienceの運用
 
@@ -122,12 +124,12 @@ FastAPIは別途稼働させ、`DATABASE_URL`、`PUBLIC_BASE_URL`、`CORS_ORIGIN
 | [202612030004](supabase/migrations/202612030004_bijoux_operations.sql) と [運営管理](supabase/OPERATIONS.md) | 匿名フィードバック、同意制の利用集計、管理者、Pauseカタログ。Scienceの編集には両サーバーに `SCIENCE_ADMIN_SECRET` を設定 |
 | [Science運用](backend/science/README.md) | Node.jsの公開記事API、PubMedワーカーと永続SQLite。サーバーの `NCBI_EMAIL` が必要。APIキーとAI下書きは任意 |
 
-`frontend` の `npm run check:supabase` は公開キーでAuthと3件のスキーマの目印を読み取り専用で確認します。既存の同名テーブルは適用前に構造を照合し、適用履歴はSupabase DashboardまたはCLIで確認してください。
+`frontend` の `npm run check:supabase` は公開キーでAuthのプロバイダー設定と4件のスキーマの目印を読み取り専用で確認します。実URLとキーは出力しません。既存の同名テーブルは適用前に構造を照合し、適用履歴はSupabase DashboardまたはCLIで確認してください。
 
 ## 公開前に実環境で確認すること
 
 - 2つのアカウントで登録・メール認証・ログイン・再設定を行い、別ブラウザーで同期とRLSを確認する。
-- 配置先からFastAPIのパ辞書・クイズ・動画にアクセスできることを確認する。
+- 配置先のLearnで辞書を検索し、お手本動画とクイズを確認する。
 - Scienceのワーカーを起動し、PubMed取得から編集者承認・公開まで確認する。
 - Chrome、Edge、Android、ホーム画面に追加したiPhoneで、閉じた状態での通知受信、端末解除、ログアウト後の停止を確認する。
 - プライバシーポリシーと利用規約を、運用主体・実際の保存期間・問い合わせ先に合わせて確認する。

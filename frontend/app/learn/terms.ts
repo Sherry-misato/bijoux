@@ -1,4 +1,5 @@
 import type { Pas } from "../lib/api";
+import legacyData from "./legacy-data.json";
 
 export const normalize = (value: string) =>
   value.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC")
@@ -8,7 +9,7 @@ type Category = "基本動作" | "足の動き" | "姿勢・腕" | "回転" | "�
 type Level = "入門" | "初級" | "中級";
 export type Term = {
   id: string; french: string; japanese: string; category?: Category; level?: Level;
-  meaning: string; movement: string; caution: string; origin?: string; scene?: string;
+  meaning: string; movement: string; caution: string; origin?: string; scene?: string; video?: string;
 };
 
 function term(id: string, french: string, japanese: string, category: Category, level: Level,
@@ -18,7 +19,7 @@ function term(id: string, french: string, japanese: string, category: Category, 
 
 // 用語の定義はAmerican Ballet Theatreの辞書を参照し、日本語で要約。
 export const reference = "https://www.abt.org/explore/learn/ballet-dictionary/";
-export const terms = [
+const existingTerms = [
   term("plie","Plié","プリエ","基本動作","入門","膝を曲げる動作。","ドゥミ・プリエでは足裏を床につけたまま膝を浅く曲げて伸ばす。","つま先を無理に開かず、膝とつま先を同じ方向に向ける。"),
   term("tendu","Tendu","タンデュ","足の動き","入門","足を床に沿って滑らせて伸ばす動作。","体重を軸足に保ち、動かす足のつま先を床につけたまま伸ばし、元の位置へ戻す。","足首を無理に反らさず、軸が傾かない範囲で行う。"),
   term("degage","Dégagé","デガジェ","足の動き","初級","伸ばした足を床から低く離す動作。","タンデュと同様に床を滑らせ、その先で足を低く離して元の位置へ戻す。","高さより軸足の安定を優先する。呼び方は流派で異なる。"),
@@ -41,21 +42,22 @@ export const terms = [
   term("grand-battement","Grand battement","グラン・バットマン","足の動き","中級","伸ばした脚を大きく上げる動作。","動かす足を床から滑らせて上げ、制御しながら元の位置へ戻す。","反動や腰の反りで高さを稼がず、軸が保てる範囲で行う。"),
 ] as const;
 
-export const byTermId = (id: string | null) => terms.find((entry) => entry.id === id);
+const legacyByName = new Map<string, Pas>(legacyData.pas.map((entry) => [normalize(entry.french), entry]));
 
-export function combineTerms(remote: Pas[]): Term[] {
-  const merged = new Map<string, Term>(terms.map((entry) => [normalize(entry.french), entry]));
-  for (const item of remote) {
-    if (!item || ![item.french, item.japanese, item.meaning].every((value) => typeof value === "string" && value.trim())) continue;
-    const key = normalize(item.french);
-    const curated = merged.get(key);
-    if (curated) {
-      merged.set(key, { ...curated, origin: item.french_meaning ?? curated.origin, scene: item.used_scene ?? curated.scene });
-    } else {
-      merged.set(key, { id: "dictionary:" + key, french: item.french, japanese: item.japanese,
-        meaning: item.meaning, movement: item.movement || "未登録", caution: item.caution || "未登録",
-        origin: item.french_meaning, scene: item.used_scene });
-    }
-  }
-  return [...merged.values()];
-}
+export const terms: readonly Term[] = existingTerms.map((entry) => {
+  const original = legacyByName.get(normalize(entry.french));
+  if (!original) return entry;
+  return {
+    ...entry,
+    french: original.french,
+    japanese: original.japanese,
+    meaning: original.meaning,
+    movement: original.movement,
+    caution: original.caution,
+    origin: original.french_meaning,
+    scene: original.used_scene,
+    video: original.sample_video_url ?? undefined,
+  };
+});
+
+export const byTermId = (id: string | null) => terms.find((entry) => entry.id === id);
